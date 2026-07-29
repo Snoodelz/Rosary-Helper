@@ -1,12 +1,9 @@
-const CACHE = "rosary-companion-v3";
+const CACHE = "rosary-companion-v4";
 const ASSETS = [
-  "./",
-  "./index.html",
-  "./styles.css",
-  "./app.js",
-  "./manifest.webmanifest",
-  "./icons/icon-192.svg",
-  "./icons/icon-512.svg"
+  "/",
+  "/manifest.webmanifest",
+  "/icons/icon-192.svg",
+  "/icons/icon-512.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -29,12 +26,12 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
+      const networkRequest = fetch(event.request).then((response) => {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(event.request, copy));
         return response;
       });
+      return cached || networkRequest;
     })
   );
 });
