@@ -282,7 +282,15 @@ const el = {
   set: document.getElementById("mysterySet"),
   start: document.getElementById("startBtn"),
   hint: document.getElementById("mysteryHint"),
+  mysteryOptions: [...document.querySelectorAll(".mysteryOption")],
+  todayLabel: document.getElementById("todayLabel"),
+  dailyTitle: document.getElementById("dailyTitle"),
+  dailyStart: document.getElementById("dailyStartBtn"),
   stepMeta: document.getElementById("stepMeta"),
+  mysteryKicker: document.getElementById("mysteryKicker"),
+  headerSet: document.getElementById("headerSet"),
+  headerDecade: document.getElementById("headerDecade"),
+  beadTrack: document.getElementById("beadTrack"),
   title: document.getElementById("prayerTitle"),
   text: document.getElementById("prayerText"),
   mysteryText: document.getElementById("mysteryText"),
@@ -295,6 +303,9 @@ const el = {
   next: document.getElementById("nextBtn"),
   prev: document.getElementById("prevBtn"),
   reset: document.getElementById("resetBtn"),
+  closePrayer: document.getElementById("closePrayerBtn"),
+  more: document.getElementById("moreBtn"),
+  optionsMenu: document.getElementById("optionsMenu"),
   install: document.getElementById("installBtn")
 };
 
@@ -332,10 +343,26 @@ function render() {
   const safeIndex = Math.min(state.index, total - 1);
   state.index = safeIndex;
   const current = steps[safeIndex];
+  const suggested = suggestedSetByDay();
+  const decadeMatch = current.bead.match(/Decade (\d)/);
 
   el.set.value = state.set;
   el.hint.textContent = `Suggested for today: ${titleCase(suggestedSetByDay())}.`;
-  el.stepMeta.textContent = `Step ${safeIndex + 1} of ${total} - ${current.bead}`;
+  el.todayLabel.textContent = new Intl.DateTimeFormat("en", {
+    weekday: "long",
+    month: "long",
+    day: "numeric"
+  }).format(new Date());
+  el.dailyTitle.textContent = `${titleCase(suggested)} Mysteries`;
+  el.mysteryOptions.forEach((option) => {
+    const selected = option.dataset.set === state.set;
+    option.setAttribute("aria-checked", String(selected));
+    option.tabIndex = selected ? 0 : -1;
+  });
+  el.stepMeta.textContent = `${current.bead} · ${safeIndex + 1} of ${total}`;
+  el.headerSet.textContent = `${titleCase(state.set)} mysteries`;
+  el.headerDecade.textContent = decadeMatch ? `Decade ${decadeMatch[1]} of 5` : "Opening & closing prayers";
+  el.mysteryKicker.textContent = current.mystery || "";
   el.title.textContent = current.title;
   el.text.textContent = current.text;
   el.mysteryText.textContent = current.mystery
@@ -352,11 +379,24 @@ function render() {
     el.scriptureDetails.open = false;
     el.scriptureBody.textContent = "";
   }
-  el.progressText.textContent = `${Math.round(((safeIndex + 1) / total) * 100)}% complete`;
+  el.progressText.textContent = `${safeIndex + 1} of ${total}`;
   el.progressBar.style.width = `${((safeIndex + 1) / total) * 100}%`;
+  renderBeads(safeIndex, total);
 
   el.prev.disabled = safeIndex === 0;
   el.next.disabled = safeIndex === total - 1;
+}
+
+function renderBeads(activeIndex, total) {
+  const visibleCount = 13;
+  const start = Math.max(0, Math.min(activeIndex - 6, total - visibleCount));
+  const end = Math.min(total, start + visibleCount);
+  el.beadTrack.replaceChildren();
+  for (let index = start; index < end; index++) {
+    const bead = document.createElement("span");
+    bead.className = `bead${index < activeIndex ? " done" : ""}${index === activeIndex ? " active" : ""}`;
+    el.beadTrack.appendChild(bead);
+  }
 }
 
 function titleCase(text) {
@@ -395,7 +435,23 @@ el.set.addEventListener("change", () => {
   render();
 });
 
+el.mysteryOptions.forEach((option) => {
+  option.addEventListener("click", () => {
+    el.set.value = option.dataset.set;
+    el.set.dispatchEvent(new Event("change"));
+  });
+});
+
 el.start.addEventListener("click", () => {
+  state.started = true;
+  state.index = 0;
+  steps = createSteps(state.set);
+  saveState();
+  render();
+});
+
+el.dailyStart.addEventListener("click", () => {
+  state.set = suggestedSetByDay();
   state.started = true;
   state.index = 0;
   steps = createSteps(state.set);
@@ -421,6 +477,19 @@ el.reset.addEventListener("click", () => {
   state.started = false;
   saveState();
   render();
+});
+
+el.closePrayer.addEventListener("click", () => {
+  state.started = false;
+  saveState();
+  el.optionsMenu.hidden = true;
+  render();
+});
+
+el.more.addEventListener("click", () => {
+  const willOpen = el.optionsMenu.hidden;
+  el.optionsMenu.hidden = !willOpen;
+  el.more.setAttribute("aria-expanded", String(willOpen));
 });
 
 window.addEventListener("beforeinstallprompt", (event) => {
