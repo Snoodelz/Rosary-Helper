@@ -2,7 +2,7 @@
   "name": "Rosary Companion",
   "short_name": "Rosary",
   "description": "A mobile-first Catholic rosary prayer companion that works offline.",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#f4efe6",
   "theme_color": "#f4efe6",

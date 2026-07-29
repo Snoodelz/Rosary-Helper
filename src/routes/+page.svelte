@@ -1,5 +1,6 @@
 <script>
   import { onMount } from "svelte";
+  import { base } from "$app/paths";
   import { createSteps, mysterySets, STORAGE_KEY, suggestedSetByDay } from "$lib/rosary.js";
 
   const mysteryChoices = [
@@ -47,7 +48,7 @@
 
     window.addEventListener("beforeinstallprompt", handleInstallPrompt);
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/service-worker.js");
+      navigator.serviceWorker.register(`${base}/service-worker.js`);
     }
 
     return () => window.removeEventListener("beforeinstallprompt", handleInstallPrompt);
@@ -107,7 +108,7 @@
   {#if !state.started}
     <div class="view startView">
       <header class="topbar">
-        <a class="brand" href="/" aria-label="Rosary Companion home">
+        <a class="brand" href={base || "/"} aria-label="Rosary Companion home">
           <span class="brandMark" aria-hidden="true">✦</span>
           <span>Rosary</span>
         </a>
