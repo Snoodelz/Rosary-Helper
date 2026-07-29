@@ -1,6 +1,6 @@
-const STORAGE_KEY = "rosary-companion-state-v1";
+export const STORAGE_KEY = "rosary-companion-state-v1";
 
-const mysterySets = {
+export const mysterySets = {
   joyful: [
     {
       name: "The Annunciation",
@@ -192,7 +192,7 @@ const scriptureReadMore = {
     "At the Last Supper, Jesus gives His Body and Blood under bread and wine. He commands: \"Do this in memory of me,\" establishing the Eucharist as perpetual gift. Pray for reverence, gratitude, and love for the Mass."
 };
 
-function suggestedSetByDay(date = new Date()) {
+export function suggestedSetByDay(date = new Date()) {
   const day = date.getDay();
   if (day === 0 || day === 3) return "glorious";
   if (day === 1 || day === 6) return "joyful";
@@ -200,7 +200,7 @@ function suggestedSetByDay(date = new Date()) {
   return "luminous";
 }
 
-function createSteps(setKey) {
+export function createSteps(setKey) {
   const mysteries = mysterySets[setKey];
   const steps = [
     { bead: "Crucifix", title: "Sign of the Cross", text: prayers.signOfCross },
@@ -275,134 +275,6 @@ function createSteps(setKey) {
 
   return steps;
 }
-
-const el = {
-  startView: document.getElementById("startView"),
-  prayerView: document.getElementById("prayerView"),
-  set: document.getElementById("mysterySet"),
-  start: document.getElementById("startBtn"),
-  hint: document.getElementById("mysteryHint"),
-  mysteryOptions: [...document.querySelectorAll(".mysteryOption")],
-  todayLabel: document.getElementById("todayLabel"),
-  dailyTitle: document.getElementById("dailyTitle"),
-  dailyStart: document.getElementById("dailyStartBtn"),
-  stepMeta: document.getElementById("stepMeta"),
-  mysteryKicker: document.getElementById("mysteryKicker"),
-  headerSet: document.getElementById("headerSet"),
-  headerDecade: document.getElementById("headerDecade"),
-  beadTrack: document.getElementById("beadTrack"),
-  title: document.getElementById("prayerTitle"),
-  text: document.getElementById("prayerText"),
-  mysteryText: document.getElementById("mysteryText"),
-  scriptureDetails: document.getElementById("scriptureDetails"),
-  scriptureSummary: document.getElementById("scriptureSummary"),
-  scriptureBody: document.getElementById("scriptureBody"),
-  prayerCard: document.querySelector(".prayer"),
-  progressText: document.getElementById("progressText"),
-  progressBar: document.getElementById("progressBar"),
-  next: document.getElementById("nextBtn"),
-  prev: document.getElementById("prevBtn"),
-  reset: document.getElementById("resetBtn"),
-  closePrayer: document.getElementById("closePrayerBtn"),
-  more: document.getElementById("moreBtn"),
-  optionsMenu: document.getElementById("optionsMenu"),
-  install: document.getElementById("installBtn")
-};
-
-let deferredInstallPrompt;
-let state = loadState();
-let steps = createSteps(state.set);
-
-function loadState() {
-  const fallback = { set: suggestedSetByDay(), index: 0, started: false };
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return fallback;
-  try {
-    const parsed = JSON.parse(raw);
-    if (!mysterySets[parsed.set]) return fallback;
-    const index = Number.isInteger(parsed.index) ? parsed.index : 0;
-    return {
-      set: parsed.set,
-      index: Math.max(0, index),
-      started: parsed.started === true
-    };
-  } catch {
-    return fallback;
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-}
-
-function render() {
-  el.startView.hidden = state.started;
-  el.prayerView.hidden = !state.started;
-
-  const total = steps.length;
-  const safeIndex = Math.min(state.index, total - 1);
-  state.index = safeIndex;
-  const current = steps[safeIndex];
-  const suggested = suggestedSetByDay();
-  const decadeMatch = current.bead.match(/Decade (\d)/);
-
-  el.set.value = state.set;
-  el.hint.textContent = `Suggested for today: ${titleCase(suggestedSetByDay())}.`;
-  el.todayLabel.textContent = new Intl.DateTimeFormat("en", {
-    weekday: "long",
-    month: "long",
-    day: "numeric"
-  }).format(new Date());
-  el.dailyTitle.textContent = `${titleCase(suggested)} Mysteries`;
-  el.mysteryOptions.forEach((option) => {
-    const selected = option.dataset.set === state.set;
-    option.setAttribute("aria-checked", String(selected));
-    option.tabIndex = selected ? 0 : -1;
-  });
-  el.stepMeta.textContent = `${current.bead} · ${safeIndex + 1} of ${total}`;
-  el.headerSet.textContent = `${titleCase(state.set)} mysteries`;
-  el.headerDecade.textContent = decadeMatch ? `Decade ${decadeMatch[1]} of 5` : "Opening & closing prayers";
-  el.mysteryKicker.textContent = current.mystery || "";
-  el.title.textContent = current.title;
-  el.text.textContent = current.text;
-  el.mysteryText.textContent = current.mystery
-    ? `Mystery: ${current.mystery}${current.reflection ? `\n${current.reflection}` : ""}`
-    : "";
-  if (current.scriptureText) {
-    el.scriptureDetails.hidden = false;
-    el.scriptureSummary.textContent = current.scripture
-      ? `Read more from Scripture (${current.scripture})`
-      : "Read more from Scripture";
-    el.scriptureBody.textContent = current.scriptureText;
-  } else {
-    el.scriptureDetails.hidden = true;
-    el.scriptureDetails.open = false;
-    el.scriptureBody.textContent = "";
-  }
-  el.progressText.textContent = `${safeIndex + 1} of ${total}`;
-  el.progressBar.style.width = `${((safeIndex + 1) / total) * 100}%`;
-  renderBeads(safeIndex, total);
-
-  el.prev.disabled = safeIndex === 0;
-  el.next.disabled = safeIndex === total - 1;
-}
-
-function renderBeads(activeIndex, total) {
-  const visibleCount = 13;
-  const start = Math.max(0, Math.min(activeIndex - 6, total - visibleCount));
-  const end = Math.min(total, start + visibleCount);
-  el.beadTrack.replaceChildren();
-  for (let index = start; index < end; index++) {
-    const bead = document.createElement("span");
-    bead.className = `bead${index < activeIndex ? " done" : ""}${index === activeIndex ? " active" : ""}`;
-    el.beadTrack.appendChild(bead);
-  }
-}
-
-function titleCase(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 function ordinal(n) {
   if (n === 1) return "First";
   if (n === 2) return "Second";
@@ -410,106 +282,3 @@ function ordinal(n) {
   if (n === 4) return "Fourth";
   return "Fifth";
 }
-
-function restartAnimation(node, className) {
-  if (!node) return;
-  node.classList.remove(className);
-  void node.offsetWidth;
-  node.classList.add(className);
-}
-
-function triggerNextFeedback() {
-  restartAnimation(el.next, "next-feedback");
-  restartAnimation(el.prayerCard, "prayer-feedback");
-  setTimeout(() => {
-    el.next.classList.remove("next-feedback");
-    el.prayerCard?.classList.remove("prayer-feedback");
-  }, 320);
-}
-
-el.set.addEventListener("change", () => {
-  state.set = el.set.value;
-  state.index = 0;
-  steps = createSteps(state.set);
-  saveState();
-  render();
-});
-
-el.mysteryOptions.forEach((option) => {
-  option.addEventListener("click", () => {
-    el.set.value = option.dataset.set;
-    el.set.dispatchEvent(new Event("change"));
-  });
-});
-
-el.start.addEventListener("click", () => {
-  state.started = true;
-  state.index = 0;
-  steps = createSteps(state.set);
-  saveState();
-  render();
-});
-
-el.dailyStart.addEventListener("click", () => {
-  state.set = suggestedSetByDay();
-  state.started = true;
-  state.index = 0;
-  steps = createSteps(state.set);
-  saveState();
-  render();
-});
-
-el.next.addEventListener("click", () => {
-  if (state.index < steps.length - 1) state.index += 1;
-  saveState();
-  render();
-  triggerNextFeedback();
-});
-
-el.prev.addEventListener("click", () => {
-  if (state.index > 0) state.index -= 1;
-  saveState();
-  render();
-});
-
-el.reset.addEventListener("click", () => {
-  state.index = 0;
-  state.started = false;
-  saveState();
-  render();
-});
-
-el.closePrayer.addEventListener("click", () => {
-  state.started = false;
-  saveState();
-  el.optionsMenu.hidden = true;
-  render();
-});
-
-el.more.addEventListener("click", () => {
-  const willOpen = el.optionsMenu.hidden;
-  el.optionsMenu.hidden = !willOpen;
-  el.more.setAttribute("aria-expanded", String(willOpen));
-});
-
-window.addEventListener("beforeinstallprompt", (event) => {
-  event.preventDefault();
-  deferredInstallPrompt = event;
-  el.install.hidden = false;
-});
-
-el.install.addEventListener("click", async () => {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
-  deferredInstallPrompt = null;
-  el.install.hidden = true;
-});
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("service-worker.js");
-  });
-}
-
-render();
