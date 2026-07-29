@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16324f" />
+  <meta name="description" content="A mobile-first rosary prayer companion you can install and use offline." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Rosary Companion</title>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>Rosary Companion</h1>
+      <button id="installBtn" class="ghost" hidden>Install</button>
+    </header>
+
+    <section class="card">
+      <label for="mysterySet">Mystery set</label>
+      <select id="mysterySet" aria-label="Choose mystery set">
+        <option value="joyful">Joyful</option>
+        <option value="sorrowful">Sorrowful</option>
+        <option value="glorious">Glorious</option>
+        <option value="luminous">Luminous</option>
+      </select>
+      <p id="mysteryHint" class="hint"></p>
+    </section>
+
+    <section class="card prayer">
+      <p class="meta" id="stepMeta"></p>
+      <h2 id="prayerTitle"></h2>
+      <p id="prayerText"></p>
+      <div class="mystery" id="mysteryText"></div>
+      <details id="scriptureDetails" class="scriptureDetails" hidden>
+        <summary id="scriptureSummary">Read more from Scripture</summary>
+        <p id="scriptureBody"></p>
+      </details>
+    </section>
+
+    <section class="card navCard">
+      <p id="progressText"></p>
+      <div class="progressWrap" aria-hidden="true">
+        <div id="progressBar" class="progressBar"></div>
+      </div>
+      <div class="controls">
+        <button id="prevBtn" class="ghost">Back</button>
+        <button id="nextBtn">Next bead</button>
+      </div>
+      <button id="resetBtn" class="danger">Start over</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
