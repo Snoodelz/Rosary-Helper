@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#16324f" />
-  <meta name="description" content="A mobile-first rosary prayer companion you can install and use offline." />
+  <meta name="theme-color" content="#f4efe6" />
+  <meta name="description" content="A calm, mobile-first rosary prayer companion you can install and use offline." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.svg" />
@@ -14,49 +14,113 @@
 <body>
   <main class="app">
     <div id="startView" class="view startView">
-      <header class="top">
-        <h1>Rosary Companion</h1>
-        <button id="installBtn" class="ghost" hidden>Install</button>
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Rosary Companion home">
+          <span class="brandMark" aria-hidden="true">✦</span>
+          <span>Rosary</span>
+        </a>
+        <button id="installBtn" class="iconButton" hidden aria-label="Install Rosary Companion">
+          <span aria-hidden="true">↓</span>
+        </button>
       </header>
 
-      <section class="card startCard">
-        <p class="eyebrow">Begin your rosary</p>
-        <h2>Choose a mystery set</h2>
-        <label for="mysterySet">Mystery set</label>
-        <select id="mysterySet" aria-label="Choose mystery set">
+      <section class="welcome">
+        <p id="todayLabel" class="dateLabel"></p>
+        <h1>Make space<br>for <em>prayer.</em></h1>
+        <p class="welcomeCopy">A quiet guide through the Holy Rosary, one bead at a time.</p>
+      </section>
+
+      <section class="dailyCard" aria-labelledby="dailyTitle">
+        <div class="dailyGlow" aria-hidden="true"></div>
+        <div class="dailyIcon" aria-hidden="true">✦</div>
+        <div class="dailyContent">
+          <p>Today’s mysteries</p>
+          <h2 id="dailyTitle">Joyful Mysteries</h2>
+          <span id="dailySubtitle">Suggested for today</span>
+        </div>
+        <button id="dailyStartBtn" class="roundButton" aria-label="Start today’s suggested mysteries">→</button>
+      </section>
+
+      <section class="chooseSection" aria-labelledby="chooseTitle">
+        <div class="sectionHeading">
+          <h2 id="chooseTitle">Choose mysteries</h2>
+          <span>5 decades</span>
+        </div>
+        <div id="mysteryGrid" class="mysteryGrid" role="radiogroup" aria-label="Choose mystery set">
+          <button class="mysteryOption joyful" data-set="joyful" role="radio">
+            <span class="mysterySymbol" aria-hidden="true">✦</span>
+            <span class="mysteryName">Joyful</span>
+            <span class="mysteryDays">Mon · Sat</span>
+          </button>
+          <button class="mysteryOption sorrowful" data-set="sorrowful" role="radio">
+            <span class="mysterySymbol" aria-hidden="true">✚</span>
+            <span class="mysteryName">Sorrowful</span>
+            <span class="mysteryDays">Tue · Fri</span>
+          </button>
+          <button class="mysteryOption glorious" data-set="glorious" role="radio">
+            <span class="mysterySymbol" aria-hidden="true">☼</span>
+            <span class="mysteryName">Glorious</span>
+            <span class="mysteryDays">Wed · Sun</span>
+          </button>
+          <button class="mysteryOption luminous" data-set="luminous" role="radio">
+            <span class="mysterySymbol" aria-hidden="true">◇</span>
+            <span class="mysteryName">Luminous</span>
+            <span class="mysteryDays">Thursday</span>
+          </button>
+        </div>
+        <select id="mysterySet" class="visuallyHidden" aria-label="Choose mystery set">
           <option value="joyful">Joyful</option>
           <option value="sorrowful">Sorrowful</option>
           <option value="glorious">Glorious</option>
           <option value="luminous">Luminous</option>
         </select>
-        <p id="mysteryHint" class="hint"></p>
-        <button id="startBtn" class="startBtn">Start praying</button>
+        <p id="mysteryHint" class="visuallyHidden"></p>
+        <button id="startBtn" class="primaryButton">Begin this rosary <span aria-hidden="true">→</span></button>
       </section>
     </div>
 
     <div id="prayerView" class="view prayerView" hidden>
-      <section class="card prayer">
-        <p class="meta" id="stepMeta"></p>
-        <h2 id="prayerTitle"></h2>
-        <p id="prayerText"></p>
-        <div class="mystery" id="mysteryText"></div>
-        <details id="scriptureDetails" class="scriptureDetails" hidden>
-          <summary id="scriptureSummary">Read more from Scripture</summary>
-          <p id="scriptureBody"></p>
-        </details>
+      <header class="prayerHeader">
+        <button id="closePrayerBtn" class="iconButton light" aria-label="Return to mystery selection">←</button>
+        <div class="prayerHeaderTitle">
+          <span id="headerSet">Joyful mysteries</span>
+          <strong id="headerDecade">Opening prayers</strong>
+        </div>
+        <button id="moreBtn" class="iconButton light" aria-label="Prayer options" aria-expanded="false">•••</button>
+      </header>
+
+      <div class="beadRail" aria-hidden="true">
+        <div id="beadTrack" class="beadTrack"></div>
+      </div>
+
+      <section class="prayerStage">
+        <div class="stepPill" id="stepMeta"></div>
+        <article class="prayer">
+          <p id="mysteryKicker" class="mysteryKicker"></p>
+          <h1 id="prayerTitle"></h1>
+          <p id="prayerText" class="prayerText"></p>
+          <div class="mystery" id="mysteryText"></div>
+          <details id="scriptureDetails" class="scriptureDetails" hidden>
+            <summary id="scriptureSummary">Scripture & reflection</summary>
+            <p id="scriptureBody"></p>
+          </details>
+        </article>
       </section>
 
-      <section class="card navCard">
-        <p id="progressText"></p>
-        <div class="progressWrap" aria-hidden="true">
-          <div id="progressBar" class="progressBar"></div>
+      <aside id="optionsMenu" class="optionsMenu" hidden>
+        <button id="resetBtn">Choose another mystery</button>
+      </aside>
+
+      <nav class="prayerDock" aria-label="Prayer navigation">
+        <button id="prevBtn" class="dockButton secondary" aria-label="Previous bead">←</button>
+        <div class="progressCenter">
+          <strong id="progressText"></strong>
+          <div class="progressWrap" aria-hidden="true">
+            <div id="progressBar" class="progressBar"></div>
+          </div>
         </div>
-        <div class="controls">
-          <button id="prevBtn" class="ghost">Back</button>
-          <button id="nextBtn">Next bead</button>
-        </div>
-        <button id="resetBtn" class="danger">Choose another mystery</button>
-      </section>
+        <button id="nextBtn" class="dockButton primary" aria-label="Next bead">→</button>
+      </nav>
     </div>
   </main>
 
