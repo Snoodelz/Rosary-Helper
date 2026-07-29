@@ -24,8 +24,20 @@ body {
   max-width: 640px;
   margin: 0 auto;
   padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(14rem + env(safe-area-inset-bottom));
+}
+
+.view {
   display: grid;
   gap: 1rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.startView {
+  min-height: calc(100dvh - 2rem - env(safe-area-inset-top));
+  align-content: center;
 }
 
 .top {
@@ -44,6 +56,20 @@ h1 {
   border: 1px solid color-mix(in hsl, var(--surface) 60%, white);
   border-radius: 1rem;
   padding: 1rem;
+}
+
+.startCard h2 {
+  margin: 0.15rem 0 1.25rem;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 label {
@@ -70,6 +96,11 @@ select {
   margin: 0.6rem 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.startBtn {
+  width: 100%;
+  margin-top: 1.25rem;
 }
 
 .prayer h2 {
@@ -229,6 +260,10 @@ button.danger {
   .app {
     padding-top: 2rem;
     padding-bottom: 2rem;
+  }
+
+  .startView {
+    min-height: calc(100dvh - 4rem);
   }
 
   .navCard {

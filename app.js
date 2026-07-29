@@ -277,7 +277,10 @@ function createSteps(setKey) {
 }
 
 const el = {
+  startView: document.getElementById("startView"),
+  prayerView: document.getElementById("prayerView"),
   set: document.getElementById("mysterySet"),
+  start: document.getElementById("startBtn"),
   hint: document.getElementById("mysteryHint"),
   stepMeta: document.getElementById("stepMeta"),
   title: document.getElementById("prayerTitle"),
@@ -300,14 +303,18 @@ let state = loadState();
 let steps = createSteps(state.set);
 
 function loadState() {
-  const fallback = { set: suggestedSetByDay(), index: 0 };
+  const fallback = { set: suggestedSetByDay(), index: 0, started: false };
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return fallback;
   try {
     const parsed = JSON.parse(raw);
     if (!mysterySets[parsed.set]) return fallback;
     const index = Number.isInteger(parsed.index) ? parsed.index : 0;
-    return { set: parsed.set, index: Math.max(0, index) };
+    return {
+      set: parsed.set,
+      index: Math.max(0, index),
+      started: parsed.started === true
+    };
   } catch {
     return fallback;
   }
@@ -318,6 +325,9 @@ function saveState() {
 }
 
 function render() {
+  el.startView.hidden = state.started;
+  el.prayerView.hidden = !state.started;
+
   const total = steps.length;
   const safeIndex = Math.min(state.index, total - 1);
   state.index = safeIndex;
@@ -385,6 +395,14 @@ el.set.addEventListener("change", () => {
   render();
 });
 
+el.start.addEventListener("click", () => {
+  state.started = true;
+  state.index = 0;
+  steps = createSteps(state.set);
+  saveState();
+  render();
+});
+
 el.next.addEventListener("click", () => {
   if (state.index < steps.length - 1) state.index += 1;
   saveState();
@@ -400,6 +418,7 @@ el.prev.addEventListener("click", () => {
 
 el.reset.addEventListener("click", () => {
   state.index = 0;
+  state.started = false;
   saveState();
   render();
 });

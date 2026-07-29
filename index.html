@@ -13,44 +13,51 @@
 </head>
 <body>
   <main class="app">
-    <header class="top">
-      <h1>Rosary Companion</h1>
-      <button id="installBtn" class="ghost" hidden>Install</button>
-    </header>
+    <div id="startView" class="view startView">
+      <header class="top">
+        <h1>Rosary Companion</h1>
+        <button id="installBtn" class="ghost" hidden>Install</button>
+      </header>
 
-    <section class="card">
-      <label for="mysterySet">Mystery set</label>
-      <select id="mysterySet" aria-label="Choose mystery set">
-        <option value="joyful">Joyful</option>
-        <option value="sorrowful">Sorrowful</option>
-        <option value="glorious">Glorious</option>
-        <option value="luminous">Luminous</option>
-      </select>
-      <p id="mysteryHint" class="hint"></p>
-    </section>
+      <section class="card startCard">
+        <p class="eyebrow">Begin your rosary</p>
+        <h2>Choose a mystery set</h2>
+        <label for="mysterySet">Mystery set</label>
+        <select id="mysterySet" aria-label="Choose mystery set">
+          <option value="joyful">Joyful</option>
+          <option value="sorrowful">Sorrowful</option>
+          <option value="glorious">Glorious</option>
+          <option value="luminous">Luminous</option>
+        </select>
+        <p id="mysteryHint" class="hint"></p>
+        <button id="startBtn" class="startBtn">Start praying</button>
+      </section>
+    </div>
 
-    <section class="card prayer">
-      <p class="meta" id="stepMeta"></p>
-      <h2 id="prayerTitle"></h2>
-      <p id="prayerText"></p>
-      <div class="mystery" id="mysteryText"></div>
-      <details id="scriptureDetails" class="scriptureDetails" hidden>
-        <summary id="scriptureSummary">Read more from Scripture</summary>
-        <p id="scriptureBody"></p>
-      </details>
-    </section>
+    <div id="prayerView" class="view prayerView" hidden>
+      <section class="card prayer">
+        <p class="meta" id="stepMeta"></p>
+        <h2 id="prayerTitle"></h2>
+        <p id="prayerText"></p>
+        <div class="mystery" id="mysteryText"></div>
+        <details id="scriptureDetails" class="scriptureDetails" hidden>
+          <summary id="scriptureSummary">Read more from Scripture</summary>
+          <p id="scriptureBody"></p>
+        </details>
+      </section>
 
-    <section class="card navCard">
-      <p id="progressText"></p>
-      <div class="progressWrap" aria-hidden="true">
-        <div id="progressBar" class="progressBar"></div>
-      </div>
-      <div class="controls">
-        <button id="prevBtn" class="ghost">Back</button>
-        <button id="nextBtn">Next bead</button>
-      </div>
-      <button id="resetBtn" class="danger">Start over</button>
-    </section>
+      <section class="card navCard">
+        <p id="progressText"></p>
+        <div class="progressWrap" aria-hidden="true">
+          <div id="progressBar" class="progressBar"></div>
+        </div>
+        <div class="controls">
+          <button id="prevBtn" class="ghost">Back</button>
+          <button id="nextBtn">Next bead</button>
+        </div>
+        <button id="resetBtn" class="danger">Choose another mystery</button>
+      </section>
+    </div>
   </main>
 
   <script src="app.js"></script>
