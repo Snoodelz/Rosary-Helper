@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - agent/refactor-to-sveltekit
   workflow_dispatch:
 
 permissions:
